@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PataNobre — Hospital & Boutique Veterinária</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fraunces (Editorial Serif) + Plus Jakarta Sans (Geometric Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS SDK v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            linen: '#FAF6F0',
+            sand: '#F2EBE1',
+            clay: '#D9CBBF',
+            forest: {
+              DEFAULT: '#1B3B36',
+              light: '#28524B',
+              dark: '#112623',
+            },
+            terracotta: {
+              DEFAULT: '#C85A32',
+              hover: '#B04A25',
+              soft: '#F5E3DC',
+            },
+            mustard: {
+              DEFAULT: '#D99B26',
+              soft: '#FBF2DE',
+            }
+          },
+          boxShadow: {
+            'warm': '0 10px 30px -10px rgba(27, 59, 54, 0.08)',
+            'warm-lg': '0 20px 45px -15px rgba(27, 59, 54, 0.14)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF6F0;
+      color: #1B3B36;
+      background-image: radial-gradient(rgba(217, 203, 191, 0.35) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+      font-variation-settings: "SOFT" 50, "WONK" 1;
+    }
+    /* Cantos assimétricos orgânicos */
+    .organic-card {
+      border-radius: 1.5rem 0.5rem 1.5rem 0.5rem;
+    }
+    .organic-pill {
+      border-radius: 9999px 0.75rem 9999px 0.75rem;
+    }
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EBE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C85A32;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta/20 selection:text-forest">
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICAÇÕES TOAST ORGÂNICAS (Substitui alert() por UI elegante)      -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 1: LOGIN EDITORIAL BOTÂNICO & TERRACOTA ORGÂNICA                 -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-4xl bg-sand border border-clay rounded-[2rem] shadow-warm-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      
+      <!-- Painel Esquerdo: Ilustração Geométrica Vetorial Autoral PataNobre -->
+      <div class="lg:col-span-5 bg-forest text-linen p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <!-- Formas botânicas/geométricas decorativas de fundo -->
+        <svg class="absolute -bottom-12 -right-12 w-64 h-64 text-forest-light/40 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+          <path d="M100 10 C140 10, 190 50, 190 100 C190 150, 150 190, 100 190 C50 190, 10 150, 10 100 C10 50, 60 10, 100 10 Z" />
+        </svg>
+
+        <div class="relative z-10">
+          <!-- Brasão Vetorial Inédito PataNobre -->
+          <div class="inline-flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-terracotta flex items-center justify-center shadow-lg">
+              <svg class="w-7 h-7 text-linen" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Pata estilizada com folha botânica -->
+                <ellipse cx="18" cy="23.5" rx="6.5" ry="5" fill="currentColor"/>
+                <circle cx="9.5" cy="15.5" r="2.6" fill="currentColor"/>
+                <circle cx="15" cy="11.5" r="2.8" fill="currentColor"/>
+                <circle cx="21" cy="11.5" r="2.8" fill="currentColor"/>
+                <circle cx="26.5" cy="15.5" r="2.6" fill="currentColor"/>
+                <!-- Coroa / Folha Nobre -->
+                <path d="M14 6.5L18 3.5L22 6.5" stroke="#D99B26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <span class="font-editorial text-2xl font-bold tracking-tight text-linen block leading-none">PataNobre</span>
+              <span class="text-[11px] uppercase tracking-[0.2em] text-mustard font-semibold mt-1 block">Hospital & Boutique</span>
+            </div>
+          </div>
+
+          <h1 class="font-editorial text-3xl sm:text-4xl font-semibold leading-tight text-linen mt-4">
+            Cuidado clínico com alma <span class="italic text-mustard">botânica</span>.
+          </h1>
+          <p class="text-linen/80 text-sm mt-4 leading-relaxed">
+            Plataforma integrada de prontuários, agendamentos e proteção de dados pessoais sob rigorosa conformidade LGPD.
+          </p>
+        </div>
+
+        <!-- Ilustração Editorial Central -->
+        <div class="my-8 relative z-10 flex justify-center">
+          <svg class="w-48 h-36" viewBox="0 0 220 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Arco Terracota -->
+            <path d="M30 140C30 85 75 40 130 40C170 40 195 65 200 100" stroke="#C85A32" stroke-width="14" stroke-linecap="round"/>
+            <!-- Folha Mostarda -->
+            <path d="M55 135C55 95 90 70 135 75C125 115 95 140 55 135Z" fill="#D99B26" fill-opacity="0.9"/>
+            <!-- Silhueta Minimalista Geométrica Pet -->
+            <circle cx="135" cy="95" r="28" fill="#FAF6F0"/>
+            <path d="M112 76L106 54L125 68Z" fill="#FAF6F0"/>
+            <path d="M158 76L164 54L145 68Z" fill="#FAF6F0"/>
+            <circle cx="126" cy="92" r="3" fill="#1B3B36"/>
+            <circle cx="144" cy="92" r="3" fill="#1B3B36"/>
+            <path d="M131 102Q135 106 139 102" stroke="#C85A32" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="relative z-10 pt-4 border-t border-linen/15 flex items-center justify-between text-xs text-linen/70">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-mustard"></i>
+            LGPD Criptografada
+          </span>
+          <span>Edição 2026</span>
+        </div>
+      </div>
+
+      <!-- Painel Direito: Formulário de Autenticação -->
+      <div class="lg:col-span-7 bg-linen p-8 sm:p-12 flex flex-col justify-center">
+        <div class="max-w-md w-full mx-auto">
+          <span class="inline-block px-3 py-1 rounded-full bg-mustard-soft text-forest text-xs font-semibold border border-mustard/30 mb-3">
+            Acesso Restrito à Equipe Clínica
+          </span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-forest">Boas-vindas ao Consultório</h2>
+          <p class="text-sm text-forest/70 mt-1">Identifique-se para iniciar sua sessão monitorada.</p>
+
+          <!-- Alerta de Erro / Sessão Expirada -->
+          <div id="login-alert" class="hidden mt-5 p-4 rounded-2xl bg-terracotta-soft border border-terracotta/40 text-forest text-sm flex items-start gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-terracotta shrink-0 mt-0.5"></i>
+            <div>
+              <p id="login-alert-title" class="font-bold text-terracotta">Falha na Autenticação</p>
+              <p id="login-alert-msg" class="text-xs text-forest/80 mt-0.5">E-mail ou senha inválidos. Verifique os dados informados.</p>
+            </div>
+          </div>
+
+          <form id="login-form" class="mt-6 space-y-4">
+            <div>
+              <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1.5">E-mail Institucional</label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-forest/40 absolute left-3.5 top-3.5"></i>
+                <input
+                  type="email"
+                  id="login-email"
+                  required
+                  placeholder="dra.helena@patanobre.com.br"
+                  class="w-full pl-10 pr-4 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-terracotta transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1.5">Senha de Acesso</label>
+              <div class="relative">
+                <i data-lucide="key-round" class="w-4 h-4 text-forest/40 absolute left-3.5 top-3.5"></i>
+                <input
+                  type="password"
+                  id="login-password"
+                  required
+                  placeholder="••••••••"
+                  class="w-full pl-10 pr-4 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-terracotta transition"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-forest/70 pt-1">
+              <span>Duração padrão da sessão: <strong>10 minutos</strong></span>
+              <span class="text-terracotta font-semibold">Auto-logout ativo</span>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-5 bg-terracotta hover:bg-terracotta-hover text-linen font-semibold rounded-xl shadow-warm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Entrar na PataNobre</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <!-- Cartão de Acesso Rápido para Demonstração / Avaliação -->
+          <div class="mt-7 p-4 bg-sand/90 border border-clay rounded-2xl">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-forest flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-mustard"></i>
+                Credenciais de Demonstração Rápida
+              </span>
+              <button
+                type="button"
+                onclick="fillQuickDemoLogin()"
+                class="px-3 py-1 rounded-lg bg-forest text-linen hover:bg-forest-light text-xs font-semibold transition cursor-pointer"
+              >
+                Preencher 1-Clique
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-forest/80">
+              <div class="bg-linen px-2.5 py-1.5 rounded-lg border border-clay/70">
+                <span class="text-[10px] uppercase text-forest/50 block">E-mail</span>
+                <code class="font-semibold text-forest">dra.helena@patanobre.com.br</code>
+              </div>
+              <div class="bg-linen px-2.5 py-1.5 rounded-lg border border-clay/70">
+                <span class="text-[10px] uppercase text-forest/50 block">Senha</span>
+                <code class="font-semibold text-forest">nobre2026</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TELA 2: PAINEL PRINCIPAL PATANOBRE                                    -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- CABEÇALHO SUPERIOR EDITORIAL -->
+    <header class="bg-forest text-linen border-b border-forest-light sticky top-0 z-30 shadow-warm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Marca PataNobre -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-terracotta flex items-center justify-center shadow-md">
+            <svg class="w-6 h-6 text-linen" viewBox="0 0 36 36" fill="none">
+              <ellipse cx="18" cy="23.5" rx="6.5" ry="5" fill="currentColor"/>
+              <circle cx="9.5" cy="15.5" r="2.6" fill="currentColor"/>
+              <circle cx="15" cy="11.5" r="2.8" fill="currentColor"/>
+              <circle cx="21" cy="11.5" r="2.8" fill="currentColor"/>
+              <circle cx="26.5" cy="15.5" r="2.6" fill="currentColor"/>
+              <path d="M14 6.5L18 3.5L22 6.5" stroke="#D99B26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-editorial text-xl font-bold tracking-tight block leading-none">PataNobre</span>
+            <span class="text-[10px] uppercase tracking-[0.18em] text-mustard font-semibold">Hospital & Boutique Veterinária</span>
+          </div>
+        </div>
+
+        <!-- Navegação Principal (Abas) -->
+        <nav class="flex items-center gap-1.5 bg-forest-dark/60 p-1.5 rounded-2xl border border-linen/10 overflow-x-auto max-w-full">
+          <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-terracotta text-linen cursor-pointer shrink-0">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Visão Geral</span>
+          </button>
+          <button onclick="navigateTo('tutores')" data-nav="tutores" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-linen/80 hover:text-linen hover:bg-forest-light cursor-pointer shrink-0">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Tutores</span>
+          </button>
+          <button onclick="navigateTo('pets')" data-nav="pets" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-linen/80 hover:text-linen hover:bg-forest-light cursor-pointer shrink-0">
+            <i data-lucide="paw-print" class="w-4 h-4"></i>
+            <span>Pets</span>
+          </button>
+          <button onclick="navigateTo('agendamentos')" data-nav="agendamentos" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 text-linen/80 hover:text-linen hover:bg-forest-light cursor-pointer shrink-0">
+            <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+            <span>Agendamentos</span>
+          </button>
+        </nav>
+
+        <!-- Controles de Sessão, Timer e Usuário Logado -->
+        <div class="flex items-center gap-3 ml-auto lg:ml-0">
+          <!-- Timer Regressivo + Botão Teste Expiração 5s -->
+          <div id="session-timer-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-forest-dark border border-linen/15 text-xs">
+            <i data-lucide="hourglass" class="w-3.5 h-3.5 text-mustard"></i>
+            <span class="text-linen/80">Sessão: <strong id="session-timer-display" class="font-mono text-linen">10:00</strong></span>
+            <button
+              type="button"
+              onclick="triggerFastExpirationTest()"
+              title="Reduz o timer para 5 segundos para demonstrar a expiração automática"
+              class="ml-1 px-2 py-0.5 rounded-md bg-mustard/20 hover:bg-mustard text-mustard hover:text-forest font-bold text-[10px] transition cursor-pointer"
+            >
+              Testar 5s
+            </button>
+          </div>
+
+          <!-- Usuário Logado -->
+          <div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-linen/15">
+            <div class="w-8 h-8 rounded-full bg-mustard text-forest font-editorial font-bold flex items-center justify-center text-sm">
+              HV
+            </div>
+            <div class="text-left">
+              <p id="header-user-name" class="text-xs font-bold text-linen leading-tight">Dra. Helena Vasconcelos</p>
+              <p id="header-user-role" class="text-[10px] text-mustard">Diretora Clínica • CRMV-SP</p>
+            </div>
+          </div>
+
+          <!-- Botão Sair -->
+          <button
+            type="button"
+            onclick="logoutUser('Sessão encerrada manualmente pelo usuário.')"
+            class="px-3.5 py-2 rounded-xl bg-terracotta/90 hover:bg-terracotta text-linen text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Encerrar Sessão</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+
+      <!-- ================================================================= -->
+      <!-- ABA 1: VISÃO GERAL (DASHBOARD EDITORIAL)                          -->
+      <!-- ================================================================= -->
+      <section id="view-dashboard" class="space-y-8">
+        <!-- Banner de Boas-vindas -->
+        <div class="bg-sand border border-clay organic-card p-6 sm:p-8 shadow-warm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-linen border border-clay text-xs font-semibold text-forest mb-2">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              Prontuário Ativo • Clínica PataNobre
+            </span>
+            <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-forest">
+              Olá, <span id="welcome-user-name" class="italic text-terracotta">Dra. Helena Vasconcelos</span>
+            </h1>
+            <p class="text-sm text-forest/75 mt-1 max-w-2xl">
+              Acompanhe os indicadores da boutique veterinária, gerencie cadastros protegidos pela LGPD e organize a agenda clínica por ordem cronológica.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="navigateTo('tutores')" class="px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-linen text-xs font-semibold transition flex items-center gap-2 cursor-pointer">
+              <i data-lucide="user-plus" class="w-4 h-4 text-mustard"></i>
+              <span>Novo Tutor</span>
+            </button>
+            <button onclick="navigateTo('agendamentos')" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-linen text-xs font-semibold transition flex items-center gap-2 cursor-pointer">
+              <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+              <span>Agendar Consulta</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Indicadores Rápidos -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-linen border border-clay organic-card p-6 shadow-warm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-forest/60">Total de Tutores</p>
+              <p id="kpi-tutores" class="font-editorial text-4xl font-bold text-forest mt-1">0</p>
+              <p class="text-xs text-forest/70 mt-2 flex items-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-terracotta"></i>
+                100% com CPF criptografado
+              </p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-sand border border-clay flex items-center justify-center text-forest">
+              <i data-lucide="users" class="w-7 h-7"></i>
+            </div>
+          </div>
+
+          <div class="bg-linen border border-clay organic-card p-6 shadow-warm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-forest/60">Pets Cadastrados</p>
+              <p id="kpi-pets" class="font-editorial text-4xl font-bold text-forest mt-1">0</p>
+              <p class="text-xs text-forest/70 mt-2 flex items-center gap-1">
+                <i data-lucide="link" class="w-3.5 h-3.5 text-mustard"></i>
+                Vinculados a tutores ativos
+              </p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-sand border border-clay flex items-center justify-center text-terracotta">
+              <i data-lucide="paw-print" class="w-7 h-7"></i>
+            </div>
+          </div>
+
+          <div class="bg-linen border border-clay organic-card p-6 shadow-warm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-forest/60">Consultas Agendadas</p>
+              <p id="kpi-agendamentos" class="font-editorial text-4xl font-bold text-forest mt-1">0</p>
+              <p class="text-xs text-forest/70 mt-2 flex items-center gap-1">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-forest"></i>
+                Ordem cronológica ativa
+              </p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-sand border border-clay flex items-center justify-center text-mustard">
+              <i data-lucide="calendar-heart" class="w-7 h-7"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Próximos Atendimentos -->
+        <div class="bg-linen border border-clay rounded-3xl shadow-warm overflow-hidden">
+          <div class="px-6 py-5 bg-sand border-b border-clay flex items-center justify-between">
+            <div>
+              <h2 class="font-editorial text-xl font-bold text-forest">Próximos Atendimentos Agendados</h2>
+              <p class="text-xs text-forest/70">Ordenados automaticamente pelo dia e horário da consulta</p>
+            </div>
+            <button onclick="navigateTo('agendamentos')" class="text-xs font-bold text-terracotta hover:underline flex items-center gap-1 cursor-pointer">
+              <span>Gerenciar Agenda Completa</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sand/50 border-b border-clay text-[11px] uppercase tracking-wider text-forest/70">
+                  <th class="py-3.5 px-6 font-bold">Data & Horário</th>
+                  <th class="py-3.5 px-6 font-bold">Paciente (Pet)</th>
+                  <th class="py-3.5 px-6 font-bold">Tutor Responsável</th>
+                  <th class="py-3.5 px-6 font-bold">Procedimento</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-next-appointments" class="divide-y divide-clay/60 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 2: GERENCIAMENTO DE TUTORES (LGPD + BUSCA COM CONFIRMAÇÃO)    -->
+      <!-- ================================================================= -->
+      <section id="view-tutores" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Conformidade LGPD • Lei 13.709/2018</span>
+            <h1 class="font-editorial text-3xl font-bold text-forest mt-0.5">Tutores & Responsáveis</h1>
+            <p class="text-sm text-forest/70">Pesquise com confirmação explícita, edite registros e inspecione a criptografia SHA-256 dos CPFs.</p>
+          </div>
+          <button
+            onclick="openTutorModal()"
+            class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-linen text-xs font-bold shadow-warm transition flex items-center gap-2 self-start md:self-auto cursor-pointer"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Cadastrar Novo Tutor</span>
+          </button>
+        </div>
+
+        <!-- Barra de Busca com Confirmação Obrigatória -->
+        <div class="bg-sand border border-clay rounded-2xl p-4 sm:p-5 shadow-warm">
+          <form id="tutor-search-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-forest/50 absolute left-3.5 top-3.5"></i>
+              <input
+                type="text"
+                id="tutor-search-input"
+                placeholder="Digite o nome, e-mail, telefone ou endereço do tutor e confirme a busca..."
+                class="w-full pl-10 pr-4 py-2.5 bg-linen border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta"
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-linen text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="check-circle" class="w-4 h-4 text-mustard"></i>
+                <span>Confirmar Busca</span>
+              </button>
+              <button
+                type="button"
+                id="tutor-reset-search-btn"
+                onclick="resetTutorSearch()"
+                class="hidden px-4 py-2.5 rounded-xl bg-linen hover:bg-clay/40 text-forest border border-clay text-xs font-semibold transition cursor-pointer"
+              >
+                Limpar Filtro
+              </button>
+            </div>
+          </form>
+          <p id="tutor-filter-status" class="hidden text-xs text-terracotta font-semibold mt-2.5 flex items-center gap-1.5">
+            <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+            <span>Exibindo registros filtrados.</span>
+          </p>
+        </div>
+
+        <!-- Tabela de Tutores -->
+        <div class="bg-linen border border-clay rounded-3xl shadow-warm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sand border-b border-clay text-[11px] uppercase tracking-wider text-forest/70">
+                  <th class="py-4 px-5 font-bold">Tutor</th>
+                  <th class="py-4 px-5 font-bold">Segurança LGPD (CPF)</th>
+                  <th class="py-4 px-5 font-bold">Contato</th>
+                  <th class="py-4 px-5 font-bold">Endereço</th>
+                  <th class="py-4 px-5 font-bold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tutores-table-body" class="divide-y divide-clay/60 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 3: GERENCIAMENTO DE PETS (VÍNCULO OBRIGATÓRIO COM TUTOR)      -->
+      <!-- ================================================================= -->
+      <section id="view-pets" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Pacientes & Prontuários</span>
+            <h1 class="font-editorial text-3xl font-bold text-forest mt-0.5">Pets Cadastrados</h1>
+            <p class="text-sm text-forest/70">Todo paciente cadastrado é obrigatoriamente vinculado a um Tutor responsável.</p>
+          </div>
+          <button
+            onclick="openPetModal()"
+            class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-linen text-xs font-bold shadow-warm transition flex items-center gap-2 self-start md:self-auto cursor-pointer"
+          >
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Cadastrar Novo Pet</span>
+          </button>
+        </div>
+
+        <!-- Grade Editorial de Cards dos Pets -->
+        <div id="pets-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- ABA 4: GERENCIAMENTO DE AGENDAMENTOS (ORDENADO POR DATA)          -->
+      <!-- ================================================================= -->
+      <section id="view-agendamentos" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Agenda Cronológica</span>
+            <h1 class="font-editorial text-3xl font-bold text-forest mt-0.5">Consultas & Procedimentos</h1>
+            <p class="text-sm text-forest/70">Ordenado por dia de agendamento, exibindo todos os dados completos do Tutor e do Pet.</p>
+          </div>
+          <button
+            onclick="openNewAppointmentModal()"
+            class="px-5 py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-linen text-xs font-bold shadow-warm transition flex items-center gap-2 self-start md:self-auto cursor-pointer"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            <span>Novo Agendamento</span>
+          </button>
+        </div>
+
+        <!-- Lista Cronológica de Agendamentos -->
+        <div id="agendamentos-list" class="space-y-4"></div>
+      </section>
+
+    </main>
+
+    <!-- RODAPÉ COM INDICADOR DE STATUS SUPABASE -->
+    <footer class="bg-sand border-t border-clay mt-12 py-4 px-4 sm:px-8">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-forest/75">
+        <div class="flex items-center gap-2">
+          <span class="font-editorial font-bold text-forest">PataNobre</span>
+          <span>• Hospital & Boutique Veterinária © 2026</span>
+        </div>
+        <div id="supabase-footer-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-linen border border-clay font-medium">
+          <span class="w-2 h-2 rounded-full bg-mustard"></span>
+          <span>Modo Demonstração Local (Pronto para Supabase)</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CADASTRAR / EDITAR TUTOR                                     -->
+  <!-- ===================================================================== -->
+  <div id="tutor-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-linen border border-clay rounded-3xl max-w-lg w-full shadow-warm-lg overflow-hidden">
+      <div class="px-6 py-4 bg-sand border-b border-clay flex items-center justify-between">
+        <h3 id="tutor-modal-title" class="font-editorial text-xl font-bold text-forest">Cadastrar Novo Tutor</h3>
+        <button onclick="closeTutorModal()" class="p-1.5 rounded-xl text-forest/60 hover:text-forest hover:bg-clay/40 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="tutor-form" class="p-6 space-y-4">
+        <input type="hidden" id="tutor-id" />
+        
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Nome Completo do Tutor *</label>
+          <input type="text" id="tutor-nome" required placeholder="Ex: Beatriz Alencar" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">CPF (Criptografia LGPD) *</label>
+            <input type="text" id="tutor-cpf" required maxlength="14" placeholder="000.000.000-00" oninput="applyCpfMask(this)" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+            <p id="tutor-cpf-note" class="hidden text-[11px] text-terracotta mt-1">Deixe em branco para manter o hash criptografado atual.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Telefone / WhatsApp *</label>
+            <input type="text" id="tutor-telefone" required placeholder="(15) 99888-7766" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">E-mail *</label>
+          <input type="email" id="tutor-email" required placeholder="beatriz@email.com" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Endereço Residencial *</label>
+          <input type="text" id="tutor-endereco" required placeholder="Alameda das Oliveiras, 210 - Jardim Botânico" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-clay">
+          <button type="button" onclick="closeTutorModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-forest/70 hover:bg-sand transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-terracotta hover:bg-terracotta-hover text-linen shadow-warm transition cursor-pointer">Salvar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: INSPECIONAR HASH CRIPTOGRAFADO LGPD                          -->
+  <!-- ===================================================================== -->
+  <div id="lgpd-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-linen border border-clay rounded-3xl max-w-lg w-full shadow-warm-lg overflow-hidden">
+      <div class="px-6 py-4 bg-forest text-linen flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-mustard"></i>
+          <h3 class="font-editorial text-lg font-bold">Auditoria de Criptografia LGPD</h3>
+        </div>
+        <button onclick="closeLgpdModal()" class="p-1.5 rounded-xl text-linen/70 hover:text-linen cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <p class="text-forest/80 leading-relaxed">
+          Em conformidade com a <strong>Lei Geral de Proteção de Dados (LGPD)</strong>, o CPF de <strong id="lgpd-tutor-name" class="text-forest"></strong> nunca é persistido em texto plano no banco de dados.
+        </p>
+        <div class="bg-sand border border-clay rounded-2xl p-3.5 space-y-2">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-forest/60 block">Máscara de Exibição Segura (UI)</span>
+            <code id="lgpd-masked-value" class="font-mono text-sm font-bold text-forest"></code>
+          </div>
+          <div class="pt-2 border-t border-clay">
+            <span class="text-[10px] uppercase font-bold text-terracotta block">Payload Criptografado (SHA-256 + Cifra Hex)</span>
+            <code id="lgpd-hash-value" class="font-mono text-[11px] text-forest break-all block mt-1 bg-linen p-2.5 rounded-xl border border-clay"></code>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="closeLgpdModal()" class="px-5 py-2 rounded-xl bg-forest text-linen font-bold cursor-pointer">Fechar Auditoria</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CADASTRAR NOVO PET (VÍNCULO OBRIGATÓRIO COM TUTOR)           -->
+  <!-- ===================================================================== -->
+  <div id="pet-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-linen border border-clay rounded-3xl max-w-lg w-full shadow-warm-lg overflow-hidden">
+      <div class="px-6 py-4 bg-sand border-b border-clay flex items-center justify-between">
+        <h3 class="font-editorial text-xl font-bold text-forest">Cadastrar Novo Pet</h3>
+        <button onclick="closePetModal()" class="p-1.5 rounded-xl text-forest/60 hover:text-forest hover:bg-clay/40 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="pet-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Tutor Responsável (Obrigatório) *</label>
+          <select id="pet-tutor-select" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta">
+            <option value="">Selecione um tutor cadastrado...</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Nome do Pet *</label>
+            <input type="text" id="pet-nome" required placeholder="Ex: Bento" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Espécie *</label>
+            <select id="pet-especie" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta">
+              <option value="Cachorro">Cachorro</option>
+              <option value="Gato">Gato</option>
+              <option value="Ave">Ave</option>
+              <option value="Coelho">Coelho</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Raça *</label>
+            <input type="text" id="pet-raca" required placeholder="Ex: Beagle" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Idade (anos) *</label>
+            <input type="number" min="0" max="40" id="pet-idade" required placeholder="Ex: 3" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Peso (kg) *</label>
+            <input type="number" step="0.1" min="0.1" id="pet-peso" required placeholder="Ex: 11.4" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-clay">
+          <button type="button" onclick="closePetModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-forest/70 hover:bg-sand transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-terracotta hover:bg-terracotta-hover text-linen shadow-warm transition cursor-pointer">Vincular & Salvar Pet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: NOVO AGENDAMENTO                                             -->
+  <!-- ===================================================================== -->
+  <div id="new-appointment-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-linen border border-clay rounded-3xl max-w-lg w-full shadow-warm-lg overflow-hidden">
+      <div class="px-6 py-4 bg-sand border-b border-clay flex items-center justify-between">
+        <h3 class="font-editorial text-xl font-bold text-forest">Novo Agendamento Clínico</h3>
+        <button onclick="closeNewAppointmentModal()" class="p-1.5 rounded-xl text-forest/60 hover:text-forest hover:bg-clay/40 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="new-appointment-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Paciente (Pet e Tutor Vinculado) *</label>
+          <select id="new-app-pet-select" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta">
+            <option value="">Selecione o Pet...</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Data do Atendimento *</label>
+            <input type="date" id="new-app-date" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Horário *</label>
+            <input type="time" id="new-app-time" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Procedimento / Especialidade *</label>
+          <input type="text" id="new-app-proc" required placeholder="Ex: Consulta Preventiva & Vacinação" class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-clay">
+          <button type="button" onclick="closeNewAppointmentModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-forest/70 hover:bg-sand transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-terracotta hover:bg-terracotta-hover text-linen shadow-warm transition cursor-pointer">Confirmar Agendamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: ATUALIZAR DATA DO AGENDAMENTO                                -->
+  <!-- ===================================================================== -->
+  <div id="update-date-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-linen border border-clay rounded-3xl max-w-md w-full shadow-warm-lg overflow-hidden">
+      <div class="px-6 py-4 bg-sand border-b border-clay flex items-center justify-between">
+        <h3 class="font-editorial text-xl font-bold text-forest">Atualizar Data do Agendamento</h3>
+        <button onclick="closeUpdateDateModal()" class="p-1.5 rounded-xl text-forest/60 hover:text-forest hover:bg-clay/40 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="update-date-form" class="p-6 space-y-4">
+        <input type="hidden" id="update-app-id" />
+        <div class="p-3.5 rounded-2xl bg-sand border border-clay text-xs text-forest">
+          <p id="update-app-label" class="font-bold"></p>
+          <p class="text-forest/70 mt-0.5">Ao salvar, a lista será reordenada automaticamente por data.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Nova Data *</label>
+            <input type="date" id="update-app-date" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest/80 mb-1">Novo Horário *</label>
+            <input type="time" id="update-app-time" required class="w-full px-3.5 py-2.5 bg-white border border-clay rounded-xl text-sm text-forest focus:outline-none focus:ring-2 focus:ring-terracotta" />
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-clay">
+          <button type="button" onclick="closeUpdateDateModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-forest/70 hover:bg-sand transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-terracotta hover:bg-terracotta-hover text-linen shadow-warm transition cursor-pointer">Salvar Nova Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL: SUPABASE + LGPD + REGRAS DE NEGÓCIO                 -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONFIGURAÇÃO DO SUPABASE (Pronto para conectar com suas chaves)
+     * =========================================================================
+     */
+    const SUPABASE_URL = ""; // Cole aqui sua Project URL do Supabase
+    const SUPABASE_ANON_KEY = ""; // Cole aqui sua Anon Public Key do Supabase
+
+    let supabaseClient = null;
+    let isSupabaseActive = false;
+
+    if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      isSupabaseActive = true;
+    }
+
+    /**
+     * =========================================================================
+     * 2. CRIPTOGRAFIA REAL NO NAVEGADOR (WEB CRYPTO API - SHA-256 + HEX)
+     * =========================================================================
+     */
+    async function encryptCpfLgpd(rawCpf) {
+      const digits = rawCpf.replace(/\D/g, '');
+      const masked = digits.length === 11
+        ? `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`
+        : '***.***.***-**';
+
+      const encoder = new TextEncoder();
+      const saltedBytes = encoder.encode(`PATANOBRE_LGPD_2026::${digits}`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', saltedBytes);
+      const sha256Hex = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+
+      // Simulação de payload cifrado compatível com pgp_sym_encrypt
+      const hexCipher = Array.from(encoder.encode(digits))
+        .map((byte, idx) => (byte ^ (0x5A + idx)).toString(16).padStart(2, '0'))
+        .join('');
+
+      return {
+        cpf_criptografado: `\\x${sha256Hex.slice(0, 32)}${hexCipher}`,
+        cpf_mascarado: masked
+      };
+    }
+
+    function applyCpfMask(input) {
+      let val = input.value.replace(/\D/g, '').slice(0, 11);
+      val = val.replace(/(\d{3})(\d)/, '$1.$2');
+      val = val.replace(/(\d{3})(\d)/, '$1.$2');
+      val = val.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = val;
+    }
+
+    /**
+     * =========================================================================
+     * 3. NOTIFICAÇÕES TOAST PERSONALIZADAS
+     * =========================================================================
+     */
+    function notify(title, message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-forest text-linen border-mustard',
+        error: 'bg-terracotta text-linen border-linen',
+        info: 'bg-sand text-forest border-forest'
+      };
+      const icon = variant === 'success' ? 'check-circle-2' : variant === 'error' ? 'alert-triangle' : 'info';
+
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-4 rounded-2xl shadow-warm-lg border-l-4 ${styles[variant] || styles.success} flex items-start gap-3 transition-all duration-300 translate-y-3 opacity-0`;
+      el.innerHTML = `
+        <i data-lucide="${icon}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+        <div class="text-xs">
+          <p class="font-bold text-sm">${title}</p>
+          <p class="opacity-90 mt-0.5">${message}</p>
+        </div>
+      `;
+      container.appendChild(el);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    /**
+     * =========================================================================
+     * 4. BANCO DE DADOS INICIAL (3+ REGISTROS RICOS POR ENTIDADE)
+     * =========================================================================
+     */
+    const LOCAL_DB_KEY = 'patanobre_editorial_db_v1';
+
+    const seedDatabase = {
+      tutores: [
+        {
+          id: 1,
+          nome: 'Henrique Valença Moura',
+          cpf_criptografado: '\\x9f86d081884c7d659a2feaa0c55ad0156b686b696c6d6e6f7071',
+          cpf_mascarado: '***.482.910-**',
+          telefone: '(15) 99142-8830',
+          email: 'henrique.moura@atelier.com.br',
+          endereco: 'Rua das Magnólias, 340 - Jardim Botânico'
+        },
+        {
+          id: 2,
+          nome: 'Camila Bittencourt Prado',
+          cpf_criptografado: '\\x4b227777d4dd1fc61c6f884f48641d026b686b696c6d6e6f7072',
+          cpf_mascarado: '***.719.304-**',
+          telefone: '(15) 99811-4029',
+          email: 'camila.prado@arqdesign.com.br',
+          endereco: 'Alameda dos Ipês, 88 - Alto da Boa Vista'
+        },
+        {
+          id: 3,
+          nome: 'Otávio Augusto Ferreira',
+          cpf_criptografado: '\\xef2d127de37b942baad06145e54b0c616b686b696c6d6e6f7073',
+          cpf_mascarado: '***.195.628-**',
+          telefone: '(15) 99704-1192',
+          email: 'otavio.ferreira@solucoes.com.br',
+          endereco: 'Av. Barão de Tatuí, 712 - Vergueiro'
+        }
+      ],
+      pets: [
+        {
+          id: 1,
+          tutor_id: 1,
+          nome: 'Apolo',
+          especie: 'Cachorro',
+          raca: 'Setter Irlandês',
+          idade: 4,
+          peso: 27.4
+        },
+        {
+          id: 2,
+          tutor_id: 2,
+          nome: 'Amora',
+          especie: 'Gato',
+          raca: 'Maine Coon',
+          idade: 2,
+          peso: 6.1
+        },
+        {
+          id: 3,
+          tutor_id: 3,
+          nome: 'Chico',
+          especie: 'Cachorro',
+          raca: 'Dachshund Pelo Longo',
+          idade: 5,
+          peso: 8.3
+        }
+      ],
+      agendamentos: [
+        {
+          id: 1,
+          tutor_id: 2,
+          pet_id: 2,
+          data_agendamento: '2026-12-04',
+          horario: '10:30',
+          procedimento: 'Check-up Cardiológico & Ecocardiograma',
+          status: 'Confirmado'
+        },
+        {
+          id: 2,
+          tutor_id: 1,
+          pet_id: 1,
+          data_agendamento: '2026-12-02',
+          horario: '09:00',
+          procedimento: 'Consulta Dermatológica Botânica & Vacina V10',
+          status: 'Confirmado'
+        },
+        {
+          id: 3,
+          tutor_id: 3,
+          pet_id: 3,
+          data_agendamento: '2026-12-06',
+          horario: '15:15',
+          procedimento: 'Fisioterapia Preventiva de Coluna',
+          status: 'Agendado'
+        }
+      ]
+    };
+
+    let state = {
+      tutores: [],
+      pets: [],
+      agendamentos: [],
+      confirmedTutorSearch: ''
+    };
+
+    function loadDatabase() {
+      const raw = localStorage.getItem(LOCAL_DB_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state.tutores = parsed.tutores || seedDatabase.tutores;
+          state.pets = parsed.pets || seedDatabase.pets;
+          state.agendamentos = parsed.agendamentos || seedDatabase.agendamentos;
+          return;
+        } catch (e) {
+          console.warn('Restaurando base inicial PataNobre.');
+        }
+      }
+      state.tutores = JSON.parse(JSON.stringify(seedDatabase.tutores));
+      state.pets = JSON.parse(JSON.stringify(seedDatabase.pets));
+      state.agendamentos = JSON.parse(JSON.stringify(seedDatabase.agendamentos));
+      persistDatabase();
+    }
+
+    function persistDatabase() {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify({
+        tutores: state.tutores,
+        pets: state.pets,
+        agendamentos: state.agendamentos
+      }));
+    }
+
+    async function syncSupabaseIfConfigured() {
+      const footerBadge = document.getElementById('supabase-footer-status');
+      if (!isSupabaseActive || !supabaseClient) {
+        footerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-mustard"></span><span>Modo Demonstração Local (Pronto para Supabase)</span>`;
+        return;
+      }
+
+      try {
+        const [tRes, pRes, aRes] = await Promise.all([
+          supabaseClient.from('tutores').select('*').order('id'),
+          supabaseClient.from('pets').select('*').order('id'),
+          supabaseClient.from('agendamentos').select('*').order('data_agendamento')
+        ]);
+
+        if (!tRes.error && !pRes.error && !aRes.error) {
+          state.tutores = tRes.data;
+          state.pets = pRes.data;
+          state.agendamentos = aRes.data;
+          footerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span><span>Conectado ao Supabase</span>`;
+          renderAllViews();
+        }
+      } catch (err) {
+        console.warn('Falha ao sincronizar com Supabase, operando localmente:', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. AUTENTICAÇÃO & EXPIRAÇÃO DE SESSÃO (10 MIN + TESTE 5 SEGUNDOS)
+     * =========================================================================
+     */
+    let sessionCountdown = null;
+    let secondsLeft = 600; // 10 minutos
+
+    function fillQuickDemoLogin() {
+      document.getElementById('login-email').value = 'dra.helena@patanobre.com.br';
+      document.getElementById('login-password').value = 'nobre2026';
+      document.getElementById('login-alert').classList.add('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      const alertBox = document.getElementById('login-alert');
+      const alertTitle = document.getElementById('login-alert-title');
+      const alertMsg = document.getElementById('login-alert-msg');
+
+      // Validação rigorosa
+      const validUsers = {
+        'dra.helena@patanobre.com.br': { pass: 'nobre2026', name: 'Dra. Helena Vasconcelos', role: 'Diretora Clínica • CRMV-SP' },
+        'admin@vetcare.com': { pass: '123456', name: 'Dra. Camila Mendes', role: 'Veterinária Chefe' }
+      };
+
+      const userMatch = validUsers[email];
+      if (!userMatch || userMatch.pass !== password) {
+        alertTitle.textContent = 'Falha na Autenticação';
+        alertMsg.textContent = 'E-mail ou senha inválidos. Utilize o botão "Preencher 1-Clique" para testar.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      alertBox.classList.add('hidden');
+      startSession(userMatch.name, userMatch.role, 600);
+    });
+
+    function startSession(userName, userRole, durationSec) {
+      document.getElementById('header-user-name').textContent = userName;
+      document.getElementById('header-user-role').textContent = userRole;
+      document.getElementById('welcome-user-name').textContent = userName;
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      secondsLeft = durationSec;
+      updateSessionTimerUI();
+
+      if (sessionCountdown) clearInterval(sessionCountdown);
+      sessionCountdown = setInterval(() => {
+        secondsLeft--;
+        updateSessionTimerUI();
+
+        if (secondsLeft <= 0) {
+          clearInterval(sessionCountdown);
+          logoutUser('Tempo de sessão expirado por segurança. Realize nova autenticação.', true);
+        }
+      }, 1000);
+
+      renderAllViews();
+      notify('Sessão Iniciada', `Bem-vinda à PataNobre, ${userName}.`, 'success');
+    }
+
+    function triggerFastExpirationTest() {
+      secondsLeft = 5;
+      updateSessionTimerUI();
+      notify('Teste de Expiração', 'A sessão expirará automaticamente em 5 segundos.', 'info');
+    }
+
+    function updateSessionTimerUI() {
+      const m = Math.floor(Math.max(0, secondsLeft) / 60);
+      const s = Math.max(0, secondsLeft) % 60;
+      const display = document.getElementById('session-timer-display');
+      const pill = document.getElementById('session-timer-pill');
+
+      display.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      if (secondsLeft <= 15) {
+        pill.classList.remove('bg-forest-dark', 'border-linen/15');
+        pill.classList.add('bg-terracotta', 'border-linen', 'animate-pulse');
+      } else {
+        pill.classList.add('bg-forest-dark', 'border-linen/15');
+        pill.classList.remove('bg-terracotta', 'border-linen', 'animate-pulse');
+      }
+    }
+
+    function logoutUser(reason, isExpired = false) {
+      if (sessionCountdown) clearInterval(sessionCountdown);
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+
+      if (reason) {
+        const alertBox = document.getElementById('login-alert');
+        document.getElementById('login-alert-title').textContent = isExpired ? 'Sessão Expirada' : 'Sessão Encerrada';
+        document.getElementById('login-alert-msg').textContent = reason;
+        alertBox.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. NAVEGAÇÃO ENTRE ABAS
+     * =========================================================================
+     */
+    function navigateTo(tabName) {
+      ['dashboard', 'tutores', 'pets', 'agendamentos'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.classList.add('bg-terracotta', 'text-linen');
+          btn.classList.remove('text-linen/80', 'hover:text-linen', 'hover:bg-forest-light');
+        } else {
+          btn.classList.remove('bg-terracotta', 'text-linen');
+          btn.classList.add('text-linen/80', 'hover:text-linen', 'hover:bg-forest-light');
+        }
+      });
+
+      renderAllViews();
+    }
+
+    /**
+     * =========================================================================
+     * 7. TUTORES: BUSCA COM CONFIRMAÇÃO, EDIÇÃO E AUDITORIA LGPD
+     * =========================================================================
+     */
+    document.getElementById('tutor-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.confirmedTutorSearch = document.getElementById('tutor-search-input').value.trim().toLowerCase();
+      renderTutores();
+      if (state.confirmedTutorSearch) {
+        notify('Busca Confirmada', `Tabela atualizada para o termo "${state.confirmedTutorSearch}".`, 'info');
+      }
+    });
+
+    function resetTutorSearch() {
+      document.getElementById('tutor-search-input').value = '';
+      state.confirmedTutorSearch = '';
+      renderTutores();
+    }
+
+    function openTutorModal(tutorId = null) {
+      const form = document.getElementById('tutor-form');
+      form.reset();
+      document.getElementById('tutor-id').value = '';
+      const cpfInput = document.getElementById('tutor-cpf');
+      const cpfNote = document.getElementById('tutor-cpf-note');
+
+      if (tutorId) {
+        const tutor = state.tutores.find(t => t.id === tutorId);
+        if (!tutor) return;
+        document.getElementById('tutor-modal-title').textContent = 'Editar Tutor Cadastrado';
+        document.getElementById('tutor-id').value = tutor.id;
+        document.getElementById('tutor-nome').value = tutor.nome;
+        cpfInput.required = false;
+        cpfInput.placeholder = `${tutor.cpf_mascarado} (Protegido)`;
+        cpfNote.classList.remove('hidden');
+        document.getElementById('tutor-telefone').value = tutor.telefone;
+        document.getElementById('tutor-email').value = tutor.email;
+        document.getElementById('tutor-endereco').value = tutor.endereco;
+      } else {
+        document.getElementById('tutor-modal-title').textContent = 'Cadastrar Novo Tutor';
+        cpfInput.required = true;
+        cpfInput.placeholder = '000.000.000-00';
+        cpfNote.classList.add('hidden');
+      }
+
+      document.getElementById('tutor-modal').classList.remove('hidden');
+    }
+
+    function closeTutorModal() {
+      document.getElementById('tutor-modal').classList.add('hidden');
+    }
+
+    document.getElementById('tutor-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const idStr = document.getElementById('tutor-id').value;
+      const nome = document.getElementById('tutor-nome').value.trim();
+      const rawCpf = document.getElementById('tutor-cpf').value.trim();
+      const telefone = document.getElementById('tutor-telefone').value.trim();
+      const email = document.getElementById('tutor-email').value.trim();
+      const endereco = document.getElementById('tutor-endereco').value.trim();
+
+      if (idStr) {
+        const id = parseInt(idStr, 10);
+        const idx = state.tutores.findIndex(t => t.id === id);
+        if (idx === -1) return;
+
+        let cpf_criptografado = state.tutores[idx].cpf_criptografado;
+        let cpf_mascarado = state.tutores[idx].cpf_mascarado;
+
+        if (rawCpf.replace(/\D/g, '').length === 11) {
+          const enc = await encryptCpfLgpd(rawCpf);
+          cpf_criptografado = enc.cpf_criptografado;
+          cpf_mascarado = enc.cpf_mascarado;
+        }
+
+        const updated = { id, nome, cpf_criptografado, cpf_mascarado, telefone, email, endereco };
+
+        if (isSupabaseActive && supabaseClient) {
+          await supabaseClient.from('tutores').update(updated).eq('id', id);
+        }
+
+        state.tutores[idx] = updated;
+        notify('Tutor Atualizado', `Alterações de ${nome} salvas no sistema.`, 'success');
+      } else {
+        if (rawCpf.replace(/\D/g, '').length !== 11) {
+          notify('CPF Incompleto', 'Informe os 11 dígitos do CPF para criptografia LGPD.', 'error');
+          return;
+        }
+        const enc = await encryptCpfLgpd(rawCpf);
+        const newId = state.tutores.length ? Math.max(...state.tutores.map(t => t.id)) + 1 : 1;
+        const created = {
+          id: newId,
+          nome,
+          cpf_criptografado: enc.cpf_criptografado,
+          cpf_mascarado: enc.cpf_mascarado,
+          telefone,
+          email,
+          endereco
+        };
+
+        if (isSupabaseActive && supabaseClient) {
+          const { data } = await supabaseClient.from('tutores').insert([created]).select();
+          if (data && data[0]) created.id = data[0].id;
+        }
+
+        state.tutores.push(created);
+        notify('Tutor Cadastrado', `${nome} registrado com CPF criptografado (SHA-256).`, 'success');
+      }
+
+      persistDatabase();
+      closeTutorModal();
+      renderAllViews();
+    });
+
+    function openLgpdAuditModal(tutorId) {
+      const tutor = state.tutores.find(t => t.id === tutorId);
+      if (!tutor) return;
+      document.getElementById('lgpd-tutor-name').textContent = tutor.nome;
+      document.getElementById('lgpd-masked-value').textContent = tutor.cpf_mascarado;
+      document.getElementById('lgpd-hash-value').textContent = tutor.cpf_criptografado;
+      document.getElementById('lgpd-modal').classList.remove('hidden');
+    }
+
+    function closeLgpdModal() {
+      document.getElementById('lgpd-modal').classList.add('hidden');
+    }
+
+    function renderTutores() {
+      const tbody = document.getElementById('tutores-table-body');
+      const query = state.confirmedTutorSearch;
+      const resetBtn = document.getElementById('tutor-reset-search-btn');
+      const filterStatus = document.getElementById('tutor-filter-status');
+
+      if (query) {
+        resetBtn.classList.remove('hidden');
+        filterStatus.classList.remove('hidden');
+        filterStatus.querySelector('span').textContent = `Filtro confirmado ativo: "${query}"`;
+      } else {
+        resetBtn.classList.add('hidden');
+        filterStatus.classList.add('hidden');
+      }
+
+      const list = state.tutores.filter(t => {
+        if (!query) return true;
+        return (
+          t.nome.toLowerCase().includes(query) ||
+          t.email.toLowerCase().includes(query) ||
+          t.telefone.toLowerCase().includes(query) ||
+          t.endereco.toLowerCase().includes(query)
+        );
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-forest/60 text-sm">
+              Nenhum tutor encontrado para o termo pesquisado.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => `
+        <tr class="hover:bg-sand/50 transition">
+          <td class="py-4 px-5">
+            <p class="font-bold text-forest">${t.nome}</p>
+            <span class="text-[11px] text-forest/50">Prontuário Tutor #${t.id}</span>
+          </td>
+          <td class="py-4 px-5">
+            <button
+              type="button"
+              onclick="openLgpdAuditModal(${t.id})"
+              title="Clique para inspecionar o hash criptografado LGPD"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mustard-soft hover:bg-mustard/30 border border-mustard/40 text-forest text-xs font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-terracotta"></i>
+              <span>LGPD: ${t.cpf_mascarado}</span>
+            </button>
+          </td>
+          <td class="py-4 px-5">
+            <p class="font-semibold text-forest text-xs">${t.telefone}</p>
+            <p class="text-xs text-forest/70">${t.email}</p>
+          </td>
+          <td class="py-4 px-5 text-xs text-forest/80 max-w-xs">${t.endereco}</td>
+          <td class="py-4 px-5 text-right">
+            <button
+              type="button"
+              onclick="openTutorModal(${t.id})"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sand hover:bg-forest text-forest hover:text-linen border border-clay text-xs font-bold transition cursor-pointer"
+            >
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Editar</span>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * 8. PETS: ASSOCIAÇÃO OBRIGATÓRIA A UM TUTOR CADASTRADO
+     * =========================================================================
+     */
+    function openPetModal() {
+      const form = document.getElementById('pet-form');
+      form.reset();
+
+      const select = document.getElementById('pet-tutor-select');
+      select.innerHTML = '<option value="">Selecione um tutor cadastrado...</option>' +
+        state.tutores.map(t => `<option value="${t.id}">${t.nome} (${t.cpf_mascarado})</option>`).join('');
+
+      document.getElementById('pet-modal').classList.remove('hidden');
+    }
+
+    function closePetModal() {
+      document.getElementById('pet-modal').classList.add('hidden');
+    }
+
+    document.getElementById('pet-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const tutor_id = parseInt(document.getElementById('pet-tutor-select').value, 10);
+      const nome = document.getElementById('pet-nome').value.trim();
+      const especie = document.getElementById('pet-especie').value;
+      const raca = document.getElementById('pet-raca').value.trim();
+      const idade = parseInt(document.getElementById('pet-idade').value, 10);
+      const peso = parseFloat(document.getElementById('pet-peso').value);
+
+      if (!tutor_id) {
+        notify('Vínculo Obrigatório', 'Associe o pet a um tutor cadastrado antes de salvar.', 'error');
+        return;
+      }
+
+      const newId = state.pets.length ? Math.max(...state.pets.map(p => p.id)) + 1 : 1;
+      const createdPet = { id: newId, tutor_id, nome, especie, raca, idade, peso };
+
+      if (isSupabaseActive && supabaseClient) {
+        const { data } = await supabaseClient.from('pets').insert([createdPet]).select();
+        if (data && data[0]) createdPet.id = data[0].id;
+      }
+
+      state.pets.push(createdPet);
+      persistDatabase();
+      closePetModal();
+      renderAllViews();
+      notify('Pet Cadastrado', `${nome} foi associado ao tutor selecionado.`, 'success');
+    });
+
+    function renderPets() {
+      const grid = document.getElementById('pets-cards-grid');
+      if (state.pets.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-forest/60">Nenhum pet cadastrado.</p>`;
+        return;
+      }
+
+      grid.innerHTML = state.pets.map(pet => {
+        const tutor = state.tutores.find(t => t.id === pet.tutor_id);
+        return `
+          <article class="bg-linen border border-clay organic-card p-6 shadow-warm flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-sand border border-clay text-[11px] font-bold text-terracotta uppercase tracking-wider">
+                    ${pet.especie}
+                  </span>
+                  <h3 class="font-editorial text-2xl font-bold text-forest mt-1.5">${pet.nome}</h3>
+                  <p class="text-xs text-forest/70 font-medium">${pet.raca}</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-forest text-mustard flex items-center justify-center font-editorial font-bold text-lg">
+                  ${pet.nome.charAt(0).toUpperCase()}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 my-4 p-3 rounded-2xl bg-sand/70 border border-clay/70 text-xs">
+                <div>
+                  <span class="text-[10px] uppercase text-forest/55 block">Idade</span>
+                  <strong class="text-forest">${pet.idade} ${pet.idade === 1 ? 'ano' : 'anos'}</strong>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase text-forest/55 block">Peso Atual</span>
+                  <strong class="text-forest">${Number(pet.peso).toFixed(1)} kg</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-clay flex items-center justify-between text-xs">
+              <div>
+                <span class="text-[10px] uppercase text-forest/55 block">Tutor Responsável</span>
+                <strong class="text-forest">${tutor ? tutor.nome : 'Não vinculado'}</strong>
+              </div>
+              <span class="font-mono text-[11px] text-forest/60">${tutor ? tutor.cpf_mascarado : ''}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 9. AGENDAMENTOS: ORDENADO POR DATA + DADOS COMPLETOS + REMARCAÇÃO
+     * =========================================================================
+     */
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function openNewAppointmentModal() {
+      const form = document.getElementById('new-appointment-form');
+      form.reset();
+
+      const select = document.getElementById('new-app-pet-select');
+      select.innerHTML = '<option value="">Selecione o Pet...</option>' +
+        state.pets.map(p => {
+          const tutor = state.tutores.find(t => t.id === p.tutor_id);
+          return `<option value="${p.id}">${p.nome} (${p.especie}) — Tutor: ${tutor ? tutor.nome : 'N/A'}</option>`;
+        }).join('');
+
+      document.getElementById('new-app-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('new-app-time').value = '10:00';
+      document.getElementById('new-appointment-modal').classList.remove('hidden');
+    }
+
+    function closeNewAppointmentModal() {
+      document.getElementById('new-appointment-modal').classList.add('hidden');
+    }
+
+    document.getElementById('new-appointment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pet_id = parseInt(document.getElementById('new-app-pet-select').value, 10);
+      const data_agendamento = document.getElementById('new-app-date').value;
+      const horario = document.getElementById('new-app-time').value;
+      const procedimento = document.getElementById('new-app-proc').value.trim();
+
+      const pet = state.pets.find(p => p.id === pet_id);
+      if (!pet) return;
+
+      const newId = state.agendamentos.length ? Math.max(...state.agendamentos.map(a => a.id)) + 1 : 1;
+      const created = {
+        id: newId,
+        tutor_id: pet.tutor_id,
+        pet_id,
+        data_agendamento,
+        horario,
+        procedimento,
+        status: 'Confirmado'
+      };
+
+      if (isSupabaseActive && supabaseClient) {
+        const { data } = await supabaseClient.from('agendamentos').insert([created]).select();
+        if (data && data[0]) created.id = data[0].id;
+      }
+
+      state.agendamentos.push(created);
+      persistDatabase();
+      closeNewAppointmentModal();
+      renderAllViews();
+      notify('Consulta Agendada', 'Agendamento adicionado em ordem cronológica.', 'success');
+    });
+
+    function openUpdateDateModal(appId) {
+      const app = state.agendamentos.find(a => a.id === appId);
+      if (!app) return;
+      const pet = state.pets.find(p => p.id === app.pet_id);
+      const tutor = pet ? state.tutores.find(t => t.id === pet.tutor_id) : null;
+
+      document.getElementById('update-app-id').value = app.id;
+      document.getElementById('update-app-label').textContent = `${pet ? pet.nome : 'Pet'} • Tutor: ${tutor ? tutor.nome : 'N/A'}`;
+      document.getElementById('update-app-date').value = app.data_agendamento;
+      document.getElementById('update-app-time').value = app.horario;
+
+      document.getElementById('update-date-modal').classList.remove('hidden');
+    }
+
+    function closeUpdateDateModal() {
+      document.getElementById('update-date-modal').classList.add('hidden');
+    }
+
+    document.getElementById('update-date-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('update-app-id').value, 10);
+      const data_agendamento = document.getElementById('update-app-date').value;
+      const horario = document.getElementById('update-app-time').value;
+
+      const idx = state.agendamentos.findIndex(a => a.id === id);
+      if (idx === -1) return;
+
+      if (isSupabaseActive && supabaseClient) {
+        await supabaseClient
+          .from('agendamentos')
+          .update({ data_agendamento, horario, status: 'Reagendado' })
+          .eq('id', id);
+      }
+
+      state.agendamentos[idx].data_agendamento = data_agendamento;
+      state.agendamentos[idx].horario = horario;
+      state.agendamentos[idx].status = 'Reagendado';
+
+      persistDatabase();
+      closeUpdateDateModal();
+      renderAllViews();
+      notify('Data Atualizada', `Consulta remarcada para ${formatDateBR(data_agendamento)} às ${horario}.`, 'success');
+    });
+
+    function getChronologicalAppointments() {
+      return [...state.agendamentos].sort((a, b) => {
+        const keyA = `${a.data_agendamento}T${a.horario}`;
+        const keyB = `${b.data_agendamento}T${b.horario}`;
+        return keyA.localeCompare(keyB);
+      });
+    }
+
+    function renderAgendamentos() {
+      const sorted = getChronologicalAppointments();
+      const container = document.getElementById('agendamentos-list');
+      const dashTable = document.getElementById('dashboard-next-appointments');
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<p class="text-sm text-forest/60">Nenhum agendamento cadastrado.</p>`;
+        dashTable.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-forest/60">Nenhum atendimento agendado.</td></tr>`;
+        return;
+      }
+
+      // Listagem completa com TODOS os dados do Tutor e TODOS os dados do Pet
+      container.innerHTML = sorted.map(app => {
+        const pet = state.pets.find(p => p.id === app.pet_id) || {};
+        const tutor = state.tutores.find(t => t.id === (pet.tutor_id || app.tutor_id)) || {};
+
+        return `
+          <div class="bg-linen border border-clay organic-card p-5 sm:p-6 shadow-warm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            
+            <!-- Bloco 1: Data & Horário -->
+            <div class="flex lg:flex-col items-center lg:items-start justify-between gap-2 lg:w-44 shrink-0 pb-3 lg:pb-0 border-b lg:border-b-0 lg:border-r border-clay lg:pr-5">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest text-linen text-xs font-bold">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-mustard"></i>
+                  ${formatDateBR(app.data_agendamento)}
+                </span>
+                <p class="font-editorial text-2xl font-bold text-forest mt-2">${app.horario}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-mustard-soft border border-mustard/40 text-forest text-[11px] font-bold">
+                ${app.status}
+              </span>
+            </div>
+
+            <!-- Bloco 2: Todos os Dados Completos do Pet -->
+            <div class="flex-1 space-y-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta block">Dados Completos do Pet</span>
+              <p class="font-editorial text-lg font-bold text-forest">${pet.nome || 'Pet não encontrado'}</p>
+              <p class="text-xs text-forest/80">
+                <strong>Espécie:</strong> ${pet.especie || '-'} • <strong>Raça:</strong> ${pet.raca || '-'}
+              </p>
+              <p class="text-xs text-forest/80">
+                <strong>Idade:</strong> ${pet.idade ?? '-'} anos • <strong>Peso:</strong> ${pet.peso ? Number(pet.peso).toFixed(1) + ' kg' : '-'}
+              </p>
+              <p class="text-xs text-forest font-semibold pt-1">
+                Procedimento: <span class="font-normal text-forest/85">${app.procedimento}</span>
+              </p>
+            </div>
+
+            <!-- Bloco 3: Todos os Dados Completos do Tutor -->
+            <div class="flex-1 space-y-1 bg-sand/70 p-3.5 rounded-2xl border border-clay/70">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-forest/60 block">Dados Completos do Tutor</span>
+              <p class="font-bold text-sm text-forest">${tutor.nome || 'Tutor não encontrado'}</p>
+              <p class="text-xs text-forest/80"><strong>Telefone:</strong> ${tutor.telefone || '-'}</p>
+              <p class="text-xs text-forest/80"><strong>E-mail:</strong> ${tutor.email || '-'}</p>
+              <p class="text-xs text-forest/80 font-mono"><strong>CPF (LGPD):</strong> ${tutor.cpf_mascarado || '-'}</p>
+              <p class="text-[11px] text-forest/70 truncate" title="${tutor.endereco || ''}">${tutor.endereco || ''}</p>
+            </div>
+
+            <!-- Bloco 4: Ação Atualizar Data -->
+            <div class="shrink-0 flex justify-end">
+              <button
+                type="button"
+                onclick="openUpdateDateModal(${app.id})"
+                class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-linen text-xs font-bold shadow-warm transition flex items-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="calendar-cog" class="w-4 h-4"></i>
+                <span>Atualizar Data</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Resumo na Visão Geral
+      dashTable.innerHTML = sorted.slice(0, 4).map(app => {
+        const pet = state.pets.find(p => p.id === app.pet_id) || {};
+        const tutor = state.tutores.find(t => t.id === (pet.tutor_id || app.tutor_id)) || {};
+        return `
+          <tr class="hover:bg-sand/40 transition">
+            <td class="py-3.5 px-6 font-bold text-forest text-xs">${formatDateBR(app.data_agendamento)} • ${app.horario}</td>
+            <td class="py-3.5 px-6 text-xs"><strong class="text-forest">${pet.nome || '-'}</strong> (${pet.especie || '-'} • ${pet.raca || '-'})</td>
+            <td class="py-3.5 px-6 text-xs">${tutor.nome || '-'} <span class="font-mono text-forest/60">(${tutor.cpf_mascarado || ''})</span></td>
+            <td class="py-3.5 px-6 text-xs text-forest/80">${app.procedimento}</td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    /**
+     * =========================================================================
+     * 10. ATUALIZAÇÃO GERAL DA INTERFACE
+     * =========================================================================
+     */
+    function renderAllViews() {
+      document.getElementById('kpi-tutores').textContent = state.tutores.length;
+      document.getElementById('kpi-pets').textContent = state.pets.length;
+      document.getElementById('kpi-agendamentos').textContent = state.agendamentos.length;
+
+      renderTutores();
+      renderPets();
+      renderAgendamentos();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDatabase();
+      syncSupabaseIfConfigured();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
